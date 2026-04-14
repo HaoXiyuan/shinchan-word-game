@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHINCHAN WORD GAME</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('assets/shinchan-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-box {
+            max-width: 550px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 2px solid #dc4caa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #dc4caa;
+            margin: 0 0 10px 0;
+        }
+
+        .scrambled {
+            background-color: #dce0eb;
+            padding: 20px;
+            border: 1px solid #0317c7;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .scrambled h2 {
+            font-size: 32px;
+            letter-spacing: 4px;
+            color: #192cd5;
+            word-break: break-all;
+            margin: 0;
+        }
+
+        .hint {
+            background-color: #e0eddc;
+            padding: 10px;
+            border: 1px solid #d6f2d6;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 80%;
+            max-width: 280px;
+            text-align: center;
+            border: 1px solid #e0eddc;
+            border-radius: 5px;
+            margin: 10px auto;
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        button {
+            background-color: #dc4caa;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #c0388e;
+        }
+
+        .hint-btn {
+            background-color: #1565c0;
+        }
+
+        .hint-btn:hover {
+            background-color: #0d47a1;
+        }
+
+        .result {
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .result-correct {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .result-wrong {
+            background-color: #efdddf;
+            color: #eb19ac;
+        }
+
+        .image-area {
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px solid #ffcdd2;
+            border-radius: 8px;
+            background-color: rgba(252, 232, 249, 0.95);
+            display: none;
+        }
+
+        .image-area img {
+            max-width: 100%;
+            max-height: 150px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .score {
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        hr {
+            margin: 15px 0;
+        }
+        .result-icon {
+            width: 30px;
+            height: 30px;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-box">
+    <h1>
+        <img src="assets/shinchan.gif" alt="Shinchan" 
+        style="width: 40px; height: 40px; vertical-align: middle; margin-right: 10px;">
+        SHINCHAN WORD GAME
+    </h1>
+    <p>Unscramble the word. Type your answer below.</p>
+
+    <div class="score">
+        Score: <span id="score">0</span>
+    </div>
+
+    <div class="scrambled">
+        <h2 id="scrambledWord">LOADING...</h2>
+    </div>
+
+    <div class="hint">
+        <strong>Hint:</strong> <span id="hintText">Loading...</span>
+    </div>
+
+    <div>
+        <input type="text" id="userInput" placeholder="Type your answer here...">
+    </div>
+
+    <div class="button-group">
+        <button id="submitBtn">Submit Guess</button>
+        <button id="hintBtn" class="hint-btn">Show Answer</button>
+        <button id="nextBtn">Next Word</button>
+    </div>
+
+    <div id="resultMsg" class="result"></div>
+
+    <div id="imageBox" class="image-area">
+        <img id="characterImg" src="" alt="Character">
+    </div>
+
+    <hr>
+    <p style="font-size: 12px; color: #999; 
+    display: flex; align-items: center; justify-content: center; gap: 8px;">
+    <img src="assets/shinchan.gif" alt="shinchan" 
+    style="width: 25px; height: 25px;">
+    Tip: Click "Show Answer" if you get stuck!
+    <img src="assets/shinchan.gif" alt="shinchan" 
+    style="width: 25px; height: 25px;">
+    </p>
+</div>
+
+<script>
+    const words = [
+    { name: "SHINCHAN", hint: "The main character, a mischievous 5-year-old boy", img: "assets/character-shinchan.png" },
+    { name: "MISAE", hint: "Shinchan's mother", img: "assets/character-misae.webp" },
+    { name: "HIROSHI", hint: "Shinchan's father", img: "assets/character-hiroshi.webp" },
+    { name: "HIMAWARI", hint: "Shinchan's baby sister", img: "assets/character-himawari.png" },
+    { name: "SHIRO", hint: "The family dog", img: "assets/character-shiro.png" },
+    { name: "KAZAMA", hint: "Shinchan's smart friend", img: "assets/character-toru-kazama.webp" },
+    { name: "MASAO", hint: "A shy and gentle friend", img: "assets/character-masao-sato.webp" },
+    { name: "NENE", hint: "A girl with strong sense of justice", img: "assets/character-nene.jpg" }
+];
+
+    let currentWord = null;
+    let scrambledWord = "";
+    let score = 0;
+    let guessed = false;
+
+    const scrambledEl = document.getElementById("scrambledWord");
+    const hintEl = document.getElementById("hintText");
+    const userInput = document.getElementById("userInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultMsg = document.getElementById("resultMsg");
+    const imageBox = document.getElementById("imageBox");
+    const characterImg = document.getElementById("characterImg");
+    const scoreEl = document.getElementById("score");
+
+    function shuffle(word) {
+        let letters = word.split('');
+        for (let i = letters.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [letters[i], letters[j]] = [letters[j], letters[i]];
+        }
+        let result = letters.join('');
+        if (result === word && word.length > 1) {
+            return shuffle(word);
+        }
+        return result;
+    }
+
+    function loadWord() {
+        let randomIndex = Math.floor(Math.random() * words.length);
+        currentWord = words[randomIndex];
+        scrambledWord = shuffle(currentWord.name);
+        
+        scrambledEl.textContent = scrambledWord;
+        hintEl.textContent = currentWord.hint;
+        
+        userInput.value = "";
+        resultMsg.innerHTML = "";
+        resultMsg.className = "result";
+        imageBox.style.display = "none";
+        characterImg.src = "";
+        guessed = false;
+    }
+
+    function updateScore() {
+        scoreEl.textContent = score;
+    }
+
+    function showImage() {
+        characterImg.src = currentWord.img;
+        imageBox.style.display = "block";
+    }
+
+    function checkGuess() {
+        if (guessed) {
+            resultMsg.innerHTML = "You already got this word! Click 'Next Word' to continue.";
+            resultMsg.className = "result result-wrong";
+            return;
+        }
+        
+        let userAnswer = userInput.value.trim().toUpperCase();
+        
+        if (userAnswer === "") {
+            resultMsg.innerHTML = "Please type an answer first! It cannot be empty!";
+            resultMsg.className = "result result-wrong";
+            return;
+        }
+        
+        if (userAnswer === currentWord.name) {
+            score += 10;
+            updateScore();
+            resultMsg.innerHTML = "✅ Correct! Well Done! ✅<img src='assets/correct.jpg' class='result-icon'>";
+            resultMsg.className = "result result-correct";
+            showImage();
+            guessed = true;
+        } else {
+            resultMsg.innerHTML = "❌ Sorry! Let's try again! ❌<img src='assets/wrong.jpg' class='result-icon'>";
+            resultMsg.className = "result result-wrong";
+        }
+    }
+
+    function showAnswer() {
+        if (guessed) {
+            resultMsg.innerHTML = "You already got this word! Click 'Next Word' to continue.";
+            resultMsg.className = "result result-wrong";
+            return;
+        }
+        
+        userInput.value = currentWord.name;
+        resultMsg.innerHTML = "The answer is: " + currentWord.name + ". Now click Submit!";
+        resultMsg.className = "result result-wrong";
+    }
+
+    function nextWord() {
+        loadWord();
+    }
+
+    submitBtn.addEventListener("click", checkGuess);
+    hintBtn.addEventListener("click", showAnswer);
+    nextBtn.addEventListener("click", nextWord);
+    
+    userInput.addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            checkGuess();
+        }
+    });
+
+    loadWord();
+    updateScore();
+</script>
+
+</body>
+</html>
